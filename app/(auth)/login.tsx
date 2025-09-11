@@ -19,6 +19,7 @@ export default function Login() {
 
     const handleLogin = () => {
         console.log("Login:", { email, password });
+        context.login(email, password)
     };
 
     const handleRegister = () => {
