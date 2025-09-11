@@ -1,10 +1,11 @@
+import { supabase } from "@/utils/supabase";
 import { createContext, useState } from "react";
 
 interface AuthContextProps {
     user: any,
     isLoading: boolean,
     login: (email: string, password: string) => Promise<void>,
-    register: () => void, // To fix
+    register: (email: string, password: string) => Promise<void>, // To fix
     logout: () => void
 }
 
@@ -34,10 +35,16 @@ export const AuthProvider = ({ children }: any) => {
     const [isLoading, setIsLoading] = useState(false);
 
     const login = async (email: string, password: string) => {
-        
+        const response = await supabase.auth.signInWithPassword({
+            email,
+            password
+        });
     }
 
-    const register = async () => {
+    const register = async (email: string, password: string) => {
+        const response = await supabase.auth.signUp({
+            email, password
+        });
 
     }
 
