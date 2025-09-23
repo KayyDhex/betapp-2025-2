@@ -1,5 +1,8 @@
+import { AuthContext } from '@/contexts/AuthContext';
+import { supabase } from '@/utils/supabase';
+import { decode } from 'base64-arraybuffer';
 import { CameraType, CameraView, useCameraPermissions } from 'expo-camera';
-import React, { useRef, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { Button, Image, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface PreviewProps {
@@ -19,11 +22,11 @@ export default function CameraModal({
     onCancel
 }: CameraModalProps) {
 
+    const { user } = useContext(AuthContext);
     const [facing, setFacing] = useState<CameraType>('back');
     const [permission, requestPermission] = useCameraPermissions();
     const [preview, setPreview] = useState(null as PreviewProps | null);
     const cameraRef = useRef<CameraView>(null);
-
 
     if (!permission) {
         return <View />;
@@ -50,8 +53,22 @@ export default function CameraModal({
         }
     }
 
-    const handleSaveImageBucket = () => {
+    const handleSaveImageBucket = async () => {
         try {
+            const folder = user.id;
+            const filename = Date.now()
+
+            const { data, error } = await supabase
+                .storage
+                .from('avatars')
+                .upload(`${folder}${filename}.jpg`,
+                    decode(preview!.base64), {
+                    contentType: 'image/jpg'
+                })
+
+            if (!error) {
+                onConfirm(data!.fullPath);
+            }
 
         } catch (error) {
             console.log(error)
